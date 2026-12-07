@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="ko" xml:lang="ko"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="김원상">
+<meta name="description" content="다시 계산해도 같은 후보를 고를 수 있을까?">
+
+<title>분자동역학 시뮬레이션은 몇 번 돌려야 충분할까? – Ross의 이것저것</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-48eea8e06ff06eb442a2daacfce5ac08.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "일치 없음",
+    "search-matching-documents-text": "일치된 문서",
+    "search-copy-link-title": "검색 링크 복사",
+    "search-hide-matches-text": "추가 검색 결과 숨기기",
+    "search-more-match-text": "추가 검색결과",
+    "search-more-matches-text": "추가 검색결과",
+    "search-clear-button-title": "제거",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "취소",
+    "search-submit-button-title": "검색",
+    "search-label": "검색"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+<meta property="og:title" content="분자동역학 시뮬레이션은 몇 번 돌려야 충분할까? – Ross의 이것저것">
+<meta property="og:description" content="다시 계산해도 같은 후보를 고를 수 있을까?">
+<meta property="og:site_name" content="Ross의 이것저것">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top quarto-banner">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="웹사이트">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Ross의 이것저것</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="탐색 전환" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://www.linkedin.com/in/wonsang-kim-a1b0a1223/"> <i class="bi bi-linkedin" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="검색"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-body">
+      <h1 class="title">분자동역학 시뮬레이션은 몇 번 돌려야 충분할까?</h1>
+                  <div>
+        <div class="description">
+          다시 계산해도 같은 후보를 고를 수 있을까?
+        </div>
+      </div>
+                          <div class="quarto-categories">
+                <div class="quarto-category">분자동역학</div>
+                <div class="quarto-category">연재</div>
+              </div>
+                  </div>
+  </div>
+    
+  
+  <div class="quarto-title-meta">
+
+      <div>
+      <div class="quarto-title-meta-heading">저자</div>
+      <div class="quarto-title-meta-contents">
+               <p>김원상 </p>
+            </div>
+    </div>
+      
+      <div>
+      <div class="quarto-title-meta-heading">공개</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">2026년 12월 7일</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content quarto-banner-title-block" id="quarto-document-content" tabindex="-1">
+
+
+
+
+
+<section id="분자동역학-시뮬레이션은-몇-번-돌려야-충분할까" class="level1">
+<h1>분자동역학 시뮬레이션은 몇 번 돌려야 충분할까?</h1>
+<p><em>다시 계산해도 같은 후보를 고를 수 있을까?</em></p>
+<p>신약 연구를 할 때 사용하는 분자동역학 시뮬레이션의 반복 실험에 대한 얘기를 해보겠습니다.</p>
+<p>분자동역학(MD) 시뮬레이션을 한 번 돌려 그럴듯한 결과를 얻었다고 생각해보겠습니다. 단백질 구조는 안정적으로 유지되고, 관심 있는 상호작용도 관찰됩니다. 이 결과를 어디까지 믿어도 될까요?</p>
+<p>같은 구조에서 시작해도 초기 속도를 바꾸면 다른 궤적을 얻을 수 있습니다. 그러면 한 실행에서 관찰한 특징이 다른 실행에서는 약해지거나 사라질 수도 있습니다. 조건은 그대로 두고 초기 속도만 바꿔 다시 계산하는 것을 이 글에서는 ‘독립 반복’이라고 부르겠습니다. 독립 반복은 내가 본 결과가 특정 실행에 얼마나 의존하는지 확인하는 방법입니다.</p>
+<section id="그렇다면-논문에서는-몇-번-반복했을까요" class="level2">
+<h2 class="anchored" data-anchor-id="그렇다면-논문에서는-몇-번-반복했을까요">그렇다면 논문에서는 몇 번 반복했을까요?</h2>
+<p>Knapp, Ospina, Deane(2018)은 크기가 크게 다른 두 대상을 골랐습니다. 아미노산 10개짜리 펩타이드(CLN025)는 3,000 ns씩, 827개 잔기의 T세포 수용체–펩타이드–MHC 복합체는 100 ns씩, 각각 100번 계산했습니다. 출발 구조는 같고 초기 속도만 달랐습니다. 그런 다음 100개 가운데 같은 실행이 다시 뽑힐 수 있도록 n개씩 두 묶음을 무작위로 뽑았습니다. 이 과정을 5,000번 반복해 두 묶음의 평균이 얼마나 어긋나는지를 n을 바꿔 가며 쟀습니다.</p>
+<p>이를 바탕으로 최소 5~10회의 독립 반복을 경험칙으로 제안했습니다. 다만 필요한 횟수는 연구 질문과 요구하는 신뢰도에 따라 달라진다고 명시했습니다.</p>
+<p>수소결합을 예로 들면 이 경험칙의 성격이 분명해집니다. T세포 수용체의 α 사슬과 β 사슬 사이에 생긴 수소결합을 세어 보니, 5회짜리 두 묶음의 평균은 약 0.77개 어긋났습니다. 10회씩 묶으면 그 차이는 0.55개, 25회씩 묶으면 0.34개로 줄었습니다. 저자들은 이 지표에서 수소결합 약 1개의 오차를 허용한다면 5회로도 충분할 수 있고, 약 0.5개만 허용한다면 25회가 더 나은 선택일 수 있다고 설명했습니다(6136쪽).</p>
+</section>
+<section id="그렇다면-세-번-반복한-연구는-부족한-연구일까요" class="level2">
+<h2 class="anchored" data-anchor-id="그렇다면-세-번-반복한-연구는-부족한-연구일까요">그렇다면 세 번 반복한 연구는 부족한 연구일까요?</h2>
+<p>그렇게 단정할 수는 없습니다. 학술지 <em>Communications Biology</em>는 2023년에 MD 연구용 체크리스트를 내면서, 조건마다 독립 시뮬레이션을 최소 세 번 수행하고 통계 분석을 하도록 했습니다. 세 번은 이 학술지가 제시한 최소 횟수입니다. 관심 있는 지표가 수렴했는지는 별도로 확인해야 합니다.</p>
+<p>GPCRmd의 초기 표준 데이터셋이 좋은 예입니다. 이 데이터셋은 각 시스템을 500 ns씩 세 번 계산했고, 저자들은 이 길이로 구조 이완과 수용체 유연성을 관찰할 수 있다고 설명했습니다. 같은 자료에서 나트륨 이온이 주로 어느 부위와 상호작용하는지도 살펴볼 수 있었습니다. 다만 저자들은 나트륨 이온이 얼마나 빨리 결합하는지까지 결론 내리기에는 이 자료가 부족하다고 명시했습니다.</p>
+<p>‘연구에서 세 번 수행했다’는 사실과 ‘세 번이면 충분함을 검증했다’는 주장은 다릅니다. 이 숫자들을 그대로 경쟁하는 정답처럼 비교해서는 안 됩니다.</p>
+</section>
+<section id="다시-계산해도-같은-후보를-고를-수-있을까" class="level2">
+<h2 class="anchored" data-anchor-id="다시-계산해도-같은-후보를-고를-수-있을까">다시 계산해도 같은 후보를 고를 수 있을까?</h2>
+<p>이 질문을 후보 순위의 관점에서 살펴본 연구가 있습니다. Biswas 등(2025)은 핵수용체 FXR의 리간드 결합 도메인에 리간드 27종을 각각 붙여, 복합체마다 1,000 ns씩 세 번 계산했습니다. 그리고 지표별로 27개 복합체의 순위를 매긴 뒤, 실행 하나만 썼을 때의 순위를 셋을 합친 순위와 비교했습니다.</p>
+<p>결과는 지표마다 달랐습니다.</p>
+<ul>
+<li>수소결합 수로 매긴 순위는 실행 하나로도 대체로 유지됐습니다.</li>
+<li>세 실행을 합쳤을 때 도메인 RMSD가 낮았던 9개 중 6개는 각 단일 실행에서도 낮은 쪽 9개에 들었습니다.</li>
+<li>특정 나선(helix 12)의 RMSF로 매긴 순위는 실행끼리 일관성이 거의 없었습니다.</li>
+<li>리간드와 Glu467 사이의 알로스테릭 경로 수로 매겼을 때, 세 실행을 합친 상위 9개 중 단일 실행에서도 상위 9개에 든 것은 3~5개였습니다.</li>
+</ul>
+<p>같은 계산에서도 무엇으로 줄을 세우느냐에 따라 ‘다시 돌려도 같은 후보’인지가 갈린 셈입니다.</p>
+<p>두 가지는 감안해야 합니다.</p>
+<ol type="1">
+<li>여기서 순위는 구조와 움직임을 나타내는 지표로 매겼습니다. 결합 친화도는 비교하지 않았습니다.</li>
+<li>비교 기준인 세 실행의 합산 결과에는 비교 대상인 단일 실행도 들어 있습니다. 이 비교만으로 ‘세 번이면 충분하다’고 판단할 수는 없습니다.</li>
+</ol>
+</section>
+<section id="내-계산에서는-무엇을-확인해야-할까" class="level2">
+<h2 class="anchored" data-anchor-id="내-계산에서는-무엇을-확인해야-할까">내 계산에서는 무엇을 확인해야 할까?</h2>
+<p>먼저 독립 반복에서 비교할 지표를 정해야 합니다. 위에서 본 것처럼, 보고자 하는 지표가 평균 구조 변화인지, 수소결합인지, 특정 부위의 요동인지에 따라 필요한 샘플링이 달라집니다.</p>
+<p>그런 다음 실행별 값을 나란히 놓고, 변동이 내가 주장하려는 차이에 비해 얼마나 큰지 살펴봅니다. 이때 반복 수가 적으면 평균의 불확실성이 생각보다 큽니다. 실행별 값이 서로 독립이고 대략 정규분포를 따른다고 가정하면, 평균의 95% 신뢰구간 반폭은 3회일 때 실행 간 표본표준편차의 약 2.5배, 5회일 때 약 1.2배, 10회일 때 약 0.7배입니다. 실행 간 표본표준편차가 같다면 3회에서 5회로 늘릴 때 신뢰구간 반폭이 약 절반으로 줄어듭니다.</p>
+<p>한 궤적의 프레임을 더 촘촘히 저장하는 것은 독립 반복을 늘리는 것과 다릅니다. 시간상 가까운 프레임은 서로 닮아 있어, 저장한 장면 수만큼 독립적인 근거가 늘어나지는 않습니다(Grossfield 등, 2019).</p>
+<p>반복 결과가 비슷하다는 것만으로도 충분하지 않습니다. 모든 실행이 짧아서 같은 구조 상태에 머물렀을 수 있습니다. 예컨대 하나의 도킹 포즈에서 초기 속도만 바꿔 반복했다면, 다른 포즈에서 출발해도 같은 결론에 이르는지는 아직 확인하지 않은 셈입니다. Biswas 등의 연구에서도 같은 세 실행의 앞 500 ns씩만 분석하자, 1,000 ns 기준으로 도메인 RMSD가 낮았던 9개 중 다시 낮은 쪽 9개에 든 것은 1개뿐이었습니다. 실행 길이와 탐색한 상태, 출발 구조도 함께 확인해야 합니다.</p>
+</section>
+<section id="정리" class="level2">
+<h2 class="anchored" data-anchor-id="정리">정리</h2>
+<p>5~10회라는 권고는 계산 계획을 세울 때 참고할 수 있지만, 그 횟수를 채웠다는 사실만으로 검증이 끝나지는 않습니다.</p>
+<p>반복 횟수와 함께 제시해야 할 것은, 반복했을 때 결과가 얼마나 달라졌고 그 차이가 결론에 어떤 영향을 주었는지입니다. 반복이 열 번 미만이라면 실행별 값을 모두 점으로 보여 주는 것이 한 가지 방법입니다(Grossfield 등, 2019).</p>
+</section>
+<section id="참고문헌" class="level2">
+<h2 class="anchored" data-anchor-id="참고문헌">참고문헌</h2>
+<ol type="1">
+<li>Knapp B, Ospina L, Deane CM. Avoiding False Positive Conclusions in Molecular Simulation: The Importance of Replicas. <em>J Chem Theory Comput</em> 2018;14(12):6127–6138. <a href="https://doi.org/10.1021/acs.jctc.8b00391">DOI</a></li>
+<li>Biswas A, Eisert-Sasse RK, Okafor CD. Impact of Replicas and Simulation Length on In Silico Behaviors of a Protein Domain. <em>ChemPhysChem</em> 2025;26(3):e202400783. <a href="https://doi.org/10.1002/cphc.202400783">DOI</a></li>
+<li>Rodríguez-Espigares I, et al.&nbsp;GPCRmd uncovers the dynamics of the 3D-GPCRome. <em>Nat Methods</em> 2020;17(8):777–787. <a href="https://doi.org/10.1038/s41592-020-0884-y">DOI</a></li>
+<li>Reliability and reproducibility checklist for molecular dynamics simulations. <em>Commun Biol</em> 2023;6:268. <a href="https://doi.org/10.1038/s42003-023-04653-0">DOI</a></li>
+<li>Grossfield A, et al.&nbsp;Best Practices for Quantification of Uncertainty and Sampling Quality in Molecular Simulations. <em>Living J Comput Mol Sci</em> 2019;1(1):5067. <a href="https://doi.org/10.33011/livecoms.1.1.5067">DOI</a></li>
+</ol>
+
+
+</section>
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "복사완료!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "복사완료!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/rosskwsang\.github\.io\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"스크롤 가능한 코드","output":"스크롤 가능한 출력"};
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>질문·반론 환영합니다 — rosskysoss@gmail.com · https://www.linkedin.com/in/wonsang-kim-a1b0a1223/</p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
