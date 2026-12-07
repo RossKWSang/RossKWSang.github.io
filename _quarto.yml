@@ -1,0 +1,26 @@
+project:
+  type: website
+
+lang: ko
+
+website:
+  title: "Ross의 이것저것"
+  site-url: https://rosskwsang.github.io/
+  description: "일단 아무거나 써봅시다"
+  open-graph: true
+  page-footer:
+    center: "질문·반론 환영합니다 — rosskysoss@gmail.com · https://www.linkedin.com/in/wonsang-kim-a1b0a1223/"
+  navbar:
+    right:
+      - about.qmd
+      - icon: linkedin
+        href: https://www.linkedin.com/in/wonsang-kim-a1b0a1223/
+      - icon: rss
+        href: index.xml
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+
+
